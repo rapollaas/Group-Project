@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Too many login attempts. Please try again in 15 minutes.';
     } else {
         $stmt = db()->prepare(
-            "SELECT id, name, email, password, role
+            "SELECT id, name, email, password, role, session_version
              FROM users
              WHERE email = ? AND is_active = 1"
         );

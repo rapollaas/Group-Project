@@ -74,3 +74,7 @@ interior-studio/
 ## Notes and production hardening
 
 This is a functional educational foundation, not a production-audited deployment. Before publishing it on the internet, add email verification and password reset tokens, rate limiting, audit logs, stronger upload processing, pagination, automated tests, backups, HTTPS, secure cookie settings, and a privacy policy. Restrict administrator account creation to a trusted setup process. The public contact form stores messages in `contact_messages`; an admin inbox UI can be added as a follow-on feature.
+
+## SEC-05 and SEC-06 database setup
+
+For an existing v1 database, run `database/sec05-sec06-upgrade.sql` once. For a fresh installation, import `database/interior_studio.sql` and then `database/loginattempts.sql`. The fresh schema already includes SEC-05 and SEC-06. Administrators can open Audit history from the dashboard. History begins when these controls are installed.

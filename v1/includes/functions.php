@@ -11,12 +11,32 @@ function redirect(string $path): never {
 }
 
 function current_user(): ?array {
-    return $_SESSION['user'] ?? null;
+    static $checked = false;
+    if (empty($_SESSION['user'])) {
+        return null;
+    }
+    if (!$checked) {
+        $stmt = db()->prepare('SELECT role, session_version FROM users WHERE id = ? AND is_active = 1');
+        $stmt->execute([$_SESSION['user']['id']]);
+        $account = $stmt->fetch();
+        if (!$account || (int)$account['session_version'] !== (int)($_SESSION['user']['session_version'] ?? 0)) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+            return null;
+        }
+        $_SESSION['user']['role'] = $account['role'];
+        $checked = true;
+    }
+    return $_SESSION['user'];
 }
 
 function require_login(): void {
     if (!current_user()) {
         flash('Please log in to continue.', 'warning');
+        $directory = basename(dirname($_SERVER['SCRIPT_NAME']));
+        if (in_array($directory, ['admin', 'designer'], true)) {
+            redirect('../login.php');
+        }
         redirect('login.php');
     }
 }
@@ -101,4 +121,33 @@ function clear_login_attempts(string $email): void {
         strtolower(trim($email)),
         $_SERVER['REMOTE_ADDR'] ?? ''
     ]);
+}
+function audit_admin_change(string $action, int $id, ?string $newValue): void {
+    $statements = [
+        'user.role' => ['SELECT role FROM users WHERE id = ? FOR UPDATE', 'UPDATE users SET role = ? WHERE id = ?'],
+        'project.deleted' => ['SELECT title FROM projects WHERE id = ? FOR UPDATE', 'DELETE FROM projects WHERE id = ?'],
+        'proposal.status' => ['SELECT status FROM design_requests WHERE id = ? FOR UPDATE', 'UPDATE design_requests SET status = ? WHERE id = ?'],
+    ];
+    [$read, $write] = $statements[$action];
+    $actor = current_user();
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $select = $pdo->prepare($read);
+        $select->execute([$id]);
+        $oldValue = $select->fetchColumn();
+        if ($oldValue !== false && $oldValue !== $newValue) {
+            $params = [$id];
+            if ($newValue !== null) {
+                array_unshift($params, $newValue);
+            }
+            $pdo->prepare($write)->execute($params);
+            $log = $pdo->prepare('INSERT INTO admin_audit_log (actor_id, actor_name, action, target_id, old_value, new_value) VALUES (?, ?, ?, ?, ?, ?)');
+            $log->execute([$actor['id'], $actor['name'], $action, $id, $oldValue, $newValue]);
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        $pdo->rollBack();
+        throw $error;
+    }
 }

@@ -33,6 +33,8 @@ This document translates application risks into testable security requirements. 
 | SR-02 | High | Registration and authentication responses must not reveal whether an account exists. Login responses should be consistent in content and avoid avoidable timing differences between unknown accounts and incorrect passwords. | A07 |
 | SR-03 | High | Repeated failed authentication attempts must be subject to an appropriate abuse-control mechanism, such as rate limiting, progressive delay or temporary throttling, without enabling trivial permanent account lockout attacks. | A07 |
 | SR-04 | High | Design-request submission must validate input server-side, enforce CSRF protection and apply proportionate abuse controls against automated or repeated unwanted submissions. | A06 |
+| SR-05 | High | A successful password change must revoke all other sessions for that account. | A07 |
+| SR-06 | High | Record who changed a role or proposal status or deleted a project, with an admin-only audit history. | A09 |
 
 
 ## 4. Security user stories and acceptance criteria
@@ -109,6 +111,16 @@ This document translates application risks into testable security requirements. 
 
 
 
+
+### SEC-05 — Revoke other signed-in sessions
+**User story:** As a user, I want changing my password to revoke other signed-in sessions so I can regain control of my account.
+
+**Acceptance criteria and verification:** Sign in to one test account in two browsers. A rejected password change must leave both sessions usable. After a successful change in one browser, that browser must retain access and the other must require sign-in on its next protected request. An unrelated account must retain access.
+
+### SEC-06 — Audit privileged changes
+**User story:** As the studio owner, I want to know who changed a user’s role, deleted a project or changed a proposal’s status.
+
+**Acceptance criteria and verification:** Perform each action as a test administrator. Confirm one event per actual change, with administrator identity, time and record ID. Check previous and new roles/statuses and the deleted project title. Repeat a no-op update and confirm no extra event. Confirm a client cannot view audit history.
 
 ## 6. Test record template
 

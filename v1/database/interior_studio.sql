@@ -4,6 +4,7 @@ CREATE DATABASE IF NOT EXISTS interior_studio
 USE interior_studio;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS admin_audit_log;
 DROP TABLE IF EXISTS project_updates;
 DROP TABLE IF EXISTS design_requests;
 DROP TABLE IF EXISTS contact_messages;
@@ -16,6 +17,7 @@ CREATE TABLE users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(190) NOT NULL UNIQUE,
+    session_version INT UNSIGNED NOT NULL DEFAULT 0,
     password VARCHAR(255) NOT NULL,
     role ENUM('admin','designer','client') NOT NULL DEFAULT 'client',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -94,3 +96,14 @@ INSERT INTO projects (title,description,location,category_id,client_id,designer_
 ('The Calm Residence','A warm, tactile home built around natural light, soft neutrals and carefully layered materials.','Dublin, Ireland',1,3,2,'In Progress',65,1,NULL),
 ('A Quiet Kitchen','A practical kitchen refresh with oak detailing, understated stone and generous everyday storage.','Wicklow, Ireland',2,3,2,'Completed',100,1,NULL),
 ('Soft Modern Living','A relaxed living space balancing sculptural forms with comfortable, durable finishes.','Galway, Ireland',3,NULL,NULL,'Planning',10,1,NULL);
+
+CREATE TABLE admin_audit_log (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    actor_id INT UNSIGNED NOT NULL,
+    actor_name VARCHAR(120) NOT NULL,
+    action VARCHAR(40) NOT NULL,
+    target_id INT UNSIGNED NOT NULL,
+    old_value VARCHAR(255) NOT NULL,
+    new_value VARCHAR(255) NULL,
+    occurred_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

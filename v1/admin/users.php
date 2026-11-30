@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'role') {
         $role = $_POST['role'] ?? 'client';
         if (in_array($role, ['admin','designer','client'], true) && $id !== (int)current_user()['id']) {
-            db()->prepare("UPDATE users SET role=? WHERE id=?")->execute([$role,$id]);
+            audit_admin_change('user.role', $id, $role);
         }
     } elseif ($action === 'delete' && $id !== (int)current_user()['id']) {
         db()->prepare("DELETE FROM users WHERE id=?")->execute([$id]);

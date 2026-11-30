@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'status') {
         $status = $_POST['status'] ?? 'Submitted';
         if (in_array($status,['Submitted','Reviewing','Approved','Declined','Completed'],true)) {
-            db()->prepare("UPDATE design_requests SET status=? WHERE id=?")->execute([$status,$id]);
+            audit_admin_change('proposal.status', $id, $status);
         }
     } elseif ($action === 'delete') {
         db()->prepare("DELETE FROM design_requests WHERE id=?")->execute([$id]);

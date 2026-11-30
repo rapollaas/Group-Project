@@ -5,7 +5,7 @@ $page_title = 'Manage projects';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $id = (int)($_POST['id'] ?? 0);
-    db()->prepare("DELETE FROM projects WHERE id=?")->execute([$id]);
+    audit_admin_change('project.deleted', $id, null);
     flash('Project deleted.');
     redirect('projects.php');
 }

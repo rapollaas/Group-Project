@@ -12,9 +12,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (strlen($new) < 8) $error = 'The new password must contain at least 8 characters.';
     elseif ($new !== ($_POST['confirm_password'] ?? '')) $error = 'The password confirmation does not match.';
     else {
-        db()->prepare("UPDATE users SET password=? WHERE id=?")->execute([password_hash($new,PASSWORD_DEFAULT),current_user()['id']]);
-        flash('Your password has been changed.');
-        redirect('dashboard.php');
+        $user = current_user();
+        $version = (int)($user['session_version'] ?? 0);
+        $update = db()->prepare('UPDATE users SET password = ?, session_version = session_version + 1 WHERE id = ? AND session_version = ?');
+        $update->execute([password_hash($new, PASSWORD_DEFAULT), $user['id'], $version]);
+        if ($update->rowCount() === 1) {
+            session_regenerate_id(true);
+            $_SESSION['user']['session_version'] = $version + 1;
+            flash('Password changed. Other sessions have been signed out.');
+            redirect('dashboard.php');
+        }
+        $error = 'Your account changed during this request. Please sign in again.';
     }
 }
 include 'includes/header.php';
