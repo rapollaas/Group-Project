@@ -9,13 +9,12 @@ This document translates application risks into testable security requirements. 
 | Category | Relevance to Interior Studio |
 |---|---|
 | A01:2025 Broken Access Control | Client record ownership, designer assignment checks, admin-only operations and direct-object-reference manipulation. |
-| A02:2025 Security Misconfiguration | Directory listing, exposed configuration/database files, unsafe upload storage and insecure deployment defaults. |
-| A04:2025 Cryptographic Failures | Password storage, session/cookie protection and protection of sensitive data in transit in a deployed environment. |
-| A05:2025 Injection | SQL query handling and output contexts. Prepared statements help with SQL injection but do not prevent every injection or XSS issue. |
-| A06:2025 Insecure Design | Abuse controls, request submission limits, safe workflows and resilience against automated misuse. |
-| A07:2025 Authentication Failures | Account enumeration, login abuse, password policy and session lifecycle. |
-| A08:2025 Software or Data Integrity Failures | Trust boundaries around uploaded files, dependencies and data-changing workflows. |
-| A09:2025 Security Logging and Alerting Failures | Recording and investigating relevant authentication and privileged actions without logging secrets. |
+| A02:2025 Authentication Failure |  Account enumeration, login abuse, password policy and session lifecycle. |
+| A03:2025 Authentication Failure  | Brute force of attacks allowed with no limit applied |
+| A04:2025 Insecure design | Abuse controls, request submission limits, safe workflows and resilience against automated misuse. |
+| A05:2025  |  |
+| A06:2025  | |
+
 
 ### Recommended references
 - [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
