@@ -40,7 +40,7 @@ This document translates application risks into testable security requirements. 
 ## 4. Security user stories and acceptance criteria
 
 ### SEC-01 — Prevent directory and sensitive-file disclosure
-**Assigned member:** Milosz Murmylo
+**Assigned member:** Owen K
 
 **User story:** As the application owner, I want the web server to deny directory browsing and direct access to sensitive application files so that visitors cannot discover or retrieve internal configuration, backups or source files.
 
@@ -113,11 +113,13 @@ This document translates application risks into testable security requirements. 
 
 
 ### SEC-05 — Revoke other signed-in sessions
+**Assigned member:** Owen K
 **User story:** As a user, I want changing my password to revoke other signed-in sessions so I can regain control of my account.
 
 **Acceptance criteria and verification:** Sign in to one test account in two browsers. A rejected password change must leave both sessions usable. After a successful change in one browser, that browser must retain access and the other must require sign-in on its next protected request. An unrelated account must retain access.
 
 ### SEC-06 — Audit privileged changes
+**Assigned member:** Rapolas P
 **User story:** As the studio owner, I want to know who changed a user’s role, deleted a project or changed a proposal’s status.
 
 **Acceptance criteria and verification:** Perform each action as a test administrator. Confirm one event per actual change, with administrator identity, time and record ID. Check previous and new roles/statuses and the deleted project title. Repeat a no-op update and confirm no extra event. Confirm a client cannot view audit history.
